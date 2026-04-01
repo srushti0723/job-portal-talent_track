@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Edit Job – {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-12 col-md-9 col-lg-8">
+
+  <h3 class="fw-bold mb-4">
+    <i class="bi bi-pencil-square text-warning"></i> Edit Job
+  </h3>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <form method="POST" action="{{ url_for('employer.edit_job', job_id=job.id) }}">
+
+        <div class="row g-3">
+
+          <div class="col-12 col-md-8">
+            <label class="form-label fw-semibold">Job Title</label>
+            <input type="text" name="title" class="form-control"
+                   value="{{ job.title }}" required>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold">Job Type</label>
+            <select name="job_type" class="form-select">
+              {% for t in ['Full-time','Part-time','Remote','Internship'] %}
+                <option value="{{ t }}" {% if job.job_type == t %}selected{% endif %}>
+                  {{ t }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Company Name</label>
+            <input type="text" name="company" class="form-control"
+                   value="{{ job.company }}">
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Location</label>
+            <input type="text" name="location" class="form-control"
+                   value="{{ job.location or '' }}">
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Salary</label>
+            <input type="text" name="salary" class="form-control"
+                   value="{{ job.salary or '' }}">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Job Description</label>
+            <textarea name="description" class="form-control" rows="6"
+                      required>{{ job.description }}</textarea>
+          </div>
+
+          <div class="col-12">
+            <div class="alert alert-warning mb-0">
+              <i class="bi bi-exclamation-triangle"></i>
+              Saving changes will reset approval status.
+              Admin will need to re-approve this job.
+            </div>
+          </div>
+
+          <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-warning px-5 fw-bold">
+              <i class="bi bi-save"></i> Save Changes
+            </button>
+            <a href="{{ url_for('employer.dashboard') }}"
+               class="btn btn-outline-secondary">
+              Cancel
+            </a>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+</div>
+{% endblock %}

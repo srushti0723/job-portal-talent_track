@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Job Seeker Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Page header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">
+      <i class="bi bi-search text-primary"></i> Browse Jobs
+    </h3>
+    <p class="text-muted mb-0">Hello, {{ current_user.full_name }} — find your next opportunity</p>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    {% if unread > 0 %}
+    <a href="{{ url_for('seeker.notifications') }}" class="btn btn-warning btn-sm fw-semibold">
+      <i class="bi bi-bell-fill"></i> {{ unread }} New
+    </a>
+    {% endif %}
+    <a href="{{ url_for('seeker.my_applications') }}" class="btn btn-outline-primary btn-sm">
+      My Applications
+    </a>
+  </div>
+</div>
+
+<!-- SEARCH / FILTER BAR -->
+<div class="card mb-4">
+  <div class="card-body py-3">
+    <form method="GET" action="{{ url_for('seeker.dashboard') }}"
+          class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold mb-1">Keyword</label>
+        <input type="text" name="keyword" class="form-control"
+               placeholder="Job title or keyword" value="{{ keyword }}">
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label small fw-semibold mb-1">Location</label>
+        <input type="text" name="location" class="form-control"
+               placeholder="City or state" value="{{ location }}">
+      </div>
+      <div class="col-12 col-md-2">
+        <label class="form-label small fw-semibold mb-1">Type</label>
+        <select name="job_type" class="form-select">
+          <option value="">All Types</option>
+          {% for t in ['Full-time','Part-time','Remote','Internship'] %}
+            <option value="{{ t }}" {% if job_type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-search"></i> Search
+        </button>
+      </div>
+      <div class="col-12 col-md-1">
+        <a href="{{ url_for('seeker.dashboard') }}" class="btn btn-outline-secondary w-100"
+           title="Clear filters">
+          <i class="bi bi-x-circle"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- RESULT COUNT -->
+<p class="text-muted small mb-3">
+  Showing <strong>{{ jobs|length }}</strong> job(s)
+</p>
+
+<!-- JOB CARDS -->
+<div class="row g-3">
+  {% for job in jobs %}
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+          <span class="badge badge-job-type
+            {% if job.job_type == 'Remote' %}bg-success
+            {% elif job.job_type == 'Full-time' %}bg-primary
+            {% elif job.job_type == 'Part-time' %}bg-info text-dark
+            {% else %}bg-secondary{% endif %}">
+            {{ job.job_type }}
+          </span>
+        </div>
+
+        <p class="text-muted small mb-1">
+          <i class="bi bi-building"></i> {{ job.company }}
+          &nbsp;
+          <i class="bi bi-geo-alt"></i> {{ job.location or 'Not specified' }}
+        </p>
+
+        {% if job.salary %}
+        <p class="small text-success mb-1">
+          <i class="bi bi-currency-rupee"></i> {{ job.salary }}
+        </p>
+        {% endif %}
+
+        <p class="card-text text-muted small my-2">
+          {{ job.description[:130] }}{% if job.description|length > 130 %}...{% endif %}
+        </p>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <small class="text-muted">
+            <i class="bi bi-calendar3"></i>
+            {{ job.posted_at.strftime('%d %b %Y') }}
+          </small>
+
+          {% if job.id in applied_job_ids %}
+            <span class="btn btn-success btn-sm disabled">
+              <i class="bi bi-check-circle-fill"></i> Applied
+            </span>
+          {% else %}
+            <a href="{{ url_for('seeker.exam', job_id=job.id) }}"
+               class="btn btn-primary btn-sm fw-semibold">
+              <i class="bi bi-pencil-square"></i> Apply (MCQ Test)
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="card text-center py-5">
+      <i class="bi bi-briefcase-fill display-4 text-muted"></i>
+      <h5 class="mt-3">No jobs found</h5>
+      <p class="text-muted">Try adjusting your search filters</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

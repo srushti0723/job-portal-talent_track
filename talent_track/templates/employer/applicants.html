@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Applicants – {{ job.title }}{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">
+      <i class="bi bi-people-fill text-primary"></i> Applicants
+    </h3>
+    <p class="text-muted mb-0">
+      Job: <strong>{{ job.title }}</strong> — {{ job.company }}
+    </p>
+  </div>
+  <a href="{{ url_for('employer.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Back
+  </a>
+</div>
+
+<!-- Legend -->
+<div class="alert alert-info d-flex gap-3 align-items-center mb-4">
+  <i class="bi bi-info-circle-fill fs-5"></i>
+  <div>
+    <span class="badge badge-top me-2">
+      <i class="bi bi-star-fill"></i> Top Candidate
+    </span>
+    = scored 15 or more out of 20 and appears first.
+    Update the status below to shortlist or reject applicants.
+  </div>
+</div>
+
+{% if applications %}
+
+<!-- Counter badges -->
+{% set top_count = applications | selectattr('0.candidate_status', 'equalto', 'Top Candidate') | list | length %}
+<div class="d-flex gap-2 mb-3">
+  <span class="badge badge-top px-3 py-2">
+    <i class="bi bi-star-fill"></i> {{ top_count }} Top Candidate(s)
+  </span>
+  <span class="badge badge-normal px-3 py-2">
+    {{ applications|length - top_count }} Normal Candidate(s)
+  </span>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead style="background:var(--brand-primary);color:#fff;">
+        <tr>
+          <th>Rank</th>
+          <th>Applicant</th>
+          <th>Email</th>
+          <th>Score</th>
+          <th>Candidate Status</th>
+          <th>App. Status</th>
+          <th>Resume</th>
+          <th>Update Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for application, result, user in applications %}
+        <tr {% if application.candidate_status == 'Top Candidate' %}
+            style="background:#fffbea;"{% endif %}>
+
+          <!-- Rank with gold star for top -->
+          <td>
+            {% if application.candidate_status == 'Top Candidate' %}
+              <i class="bi bi-star-fill" style="color:var(--brand-accent);font-size:1.1rem;"
+                 title="Top Candidate"></i>
+              {{ loop.index }}
+            {% else %}
+              {{ loop.index }}
+            {% endif %}
+          </td>
+
+          <!-- Applicant name -->
+          <td>
+            <strong>{{ user.full_name }}</strong>
+            <br>
+            <small class="text-muted">
+              <i class="bi bi-telephone-fill"></i>
+              {{ user.phone or 'No phone' }}
+            </small>
+          </td>
+
+          <td>{{ user.email }}</td>
+
+          <!-- Score out of 20 -->
+          <td>
+            <strong class="{% if result.score >= 15 %}text-success{% else %}text-secondary{% endif %}">
+              {{ result.score }} / 20
+            </strong>
+            <br>
+            <small class="text-muted">{{ ((result.score / 20) * 100)|int }}%</small>
+          </td>
+
+          <!-- Candidate status badge -->
+          <td>
+            {% if application.candidate_status == 'Top Candidate' %}
+              <span class="badge badge-top">
+                <i class="bi bi-star-fill"></i> Top Candidate
+              </span>
+            {% else %}
+              <span class="badge badge-normal">Normal Candidate</span>
+            {% endif %}
+          </td>
+
+          <!-- Application status -->
+          <td>
+            {% if application.status == 'Shortlisted' %}
+              <span class="badge bg-success">
+                <i class="bi bi-check-circle"></i> Shortlisted
+              </span>
+            {% elif application.status == 'Rejected' %}
+              <span class="badge bg-danger">
+                <i class="bi bi-x-circle"></i> Rejected
+              </span>
+            {% else %}
+              <span class="badge bg-warning text-dark">
+                <i class="bi bi-clock"></i> Pending
+              </span>
+            {% endif %}
+          </td>
+
+          <!-- Resume download -->
+          <td>
+            {% if user.resume_file %}
+              <a href="{{ url_for('static', filename='uploads/' + user.resume_file) }}"
+                 target="_blank" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-file-earmark-arrow-down"></i> Resume
+              </a>
+            {% else %}
+              <span class="text-muted small">Not uploaded</span>
+            {% endif %}
+          </td>
+
+          <!-- Status update form -->
+          <td>
+            <form method="POST" action="{{ url_for('employer.update_status') }}"
+                  class="d-flex gap-1 align-items-center">
+              <input type="hidden" name="application_id" value="{{ application.id }}">
+              <input type="hidden" name="job_id" value="{{ job.id }}">
+              <select name="status" class="form-select form-select-sm"
+                      style="width:130px;">
+                <option value="Pending"
+                  {% if application.status == 'Pending' %}selected{% endif %}>
+                  Pending
+                </option>
+                <option value="Shortlisted"
+                  {% if application.status == 'Shortlisted' %}selected{% endif %}>
+                  Shortlisted
+                </option>
+                <option value="Rejected"
+                  {% if application.status == 'Rejected' %}selected{% endif %}>
+                  Rejected
+                </option>
+              </select>
+              <button class="btn btn-primary btn-sm" type="submit">
+                <i class="bi bi-check2"></i>
+              </button>
+            </form>
+          </td>
+
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% else %}
+<div class="card text-center py-5">
+  <i class="bi bi-inbox display-4 text-muted"></i>
+  <h5 class="mt-3">No applicants yet</h5>
+  <p class="text-muted">Applicants will appear here after they complete the MCQ exam.</p>
+</div>
+{% endif %}
+
+{% endblock %}

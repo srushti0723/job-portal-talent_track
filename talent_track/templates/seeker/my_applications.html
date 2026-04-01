@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold mb-0">
+    <i class="bi bi-list-check text-primary"></i> My Applications
+  </h3>
+  <a href="{{ url_for('seeker.dashboard') }}" class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-search"></i> Find More Jobs
+  </a>
+</div>
+
+{% if applications %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle bg-white rounded shadow-sm">
+    <thead style="background:var(--brand-primary);color:#fff;">
+      <tr>
+        <th>#</th>
+        <th>Job Title</th>
+        <th>Company</th>
+        <th>Score</th>
+        <th>Candidate Status</th>
+        <th>Application Status</th>
+        <th>Applied On</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>
+          <strong>{{ app.job.title }}</strong>
+        </td>
+        <td>{{ app.job.company }}</td>
+        <td>
+          {% if app.exam_result %}
+            <span class="fw-bold
+              {% if app.exam_result.score >= 15 %}text-success
+              {% else %}text-secondary{% endif %}">
+              {{ app.exam_result.score }} / 20
+            </span>
+          {% else %}
+            <span class="text-muted">–</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if app.candidate_status == 'Top Candidate' %}
+            <span class="badge badge-top">
+              <i class="bi bi-star-fill"></i> Top Candidate
+            </span>
+          {% else %}
+            <span class="badge badge-normal">Normal Candidate</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if app.status == 'Shortlisted' %}
+            <span class="badge bg-success">
+              <i class="bi bi-check-circle-fill"></i> Shortlisted
+            </span>
+          {% elif app.status == 'Rejected' %}
+            <span class="badge bg-danger">
+              <i class="bi bi-x-circle-fill"></i> Rejected
+            </span>
+          {% else %}
+            <span class="badge bg-warning text-dark">
+              <i class="bi bi-clock-fill"></i> Pending
+            </span>
+          {% endif %}
+        </td>
+        <td>
+          <small class="text-muted">
+            {{ app.applied_at.strftime('%d %b %Y') }}
+          </small>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+<div class="card text-center py-5">
+  <i class="bi bi-inbox display-4 text-muted"></i>
+  <h5 class="mt-3">No applications yet</h5>
+  <p class="text-muted">Apply for a job and complete the MCQ test to see it here.</p>
+  <a href="{{ url_for('seeker.dashboard') }}" class="btn btn-primary mt-2">
+    Browse Jobs
+  </a>
+</div>
+{% endif %}
+
+{% endblock %}

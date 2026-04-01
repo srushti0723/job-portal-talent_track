@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Company Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-12 col-md-8 col-lg-7">
+
+  <h3 class="fw-bold mb-4">
+    <i class="bi bi-building text-primary"></i> Company Profile
+  </h3>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <form method="POST" action="{{ url_for('employer.profile') }}">
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Contact Name</label>
+          <input type="text" name="full_name" class="form-control"
+                 value="{{ current_user.full_name }}" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email</label>
+          <input type="email" class="form-control"
+                 value="{{ current_user.email }}" readonly
+                 style="background:#f0f0f0;">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Company Name</label>
+          <input type="text" name="company_name" class="form-control"
+                 value="{{ current_user.company_name or '' }}"
+                 placeholder="e.g. Infosys Technologies">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Phone</label>
+          <input type="text" name="phone" class="form-control"
+                 value="{{ current_user.phone or '' }}"
+                 placeholder="+91 9876543210">
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Company Description</label>
+          <textarea name="company_desc" class="form-control" rows="4"
+                    placeholder="Describe your company, culture, and what you offer...">{{ current_user.company_desc or '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary px-5 fw-bold">
+          <i class="bi bi-save"></i> Save Profile
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+</div>
+</div>
+{% endblock %}

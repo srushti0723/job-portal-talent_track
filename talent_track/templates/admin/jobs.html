@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Manage Jobs{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold mb-0">
+    <i class="bi bi-briefcase-fill text-primary"></i> All Job Postings
+  </h3>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Dashboard
+  </a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead style="background:var(--brand-primary);color:#fff;">
+        <tr>
+          <th>#</th>
+          <th>Title</th>
+          <th>Company</th>
+          <th>Type</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Posted</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>
+            <strong>{{ job.title }}</strong>
+            <br>
+            <small class="text-muted">
+              {{ job.description[:60] }}...
+            </small>
+          </td>
+          <td>{{ job.company }}</td>
+          <td>
+            <span class="badge
+              {% if job.job_type == 'Remote' %}bg-success
+              {% elif job.job_type == 'Full-time' %}bg-primary
+              {% else %}bg-secondary{% endif %}">
+              {{ job.job_type }}
+            </span>
+          </td>
+          <td>{{ job.location or '–' }}</td>
+          <td>
+            {% if job.is_approved %}
+              <span class="badge bg-success">
+                <i class="bi bi-check-circle"></i> Approved
+              </span>
+            {% else %}
+              <span class="badge bg-warning text-dark">
+                <i class="bi bi-clock"></i> Pending
+              </span>
+            {% endif %}
+          </td>
+          <td>
+            <small class="text-muted">
+              {{ job.posted_at.strftime('%d %b %Y') }}
+            </small>
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              {% if not job.is_approved %}
+                <form method="POST"
+                      action="{{ url_for('admin.approve_job', job_id=job.id) }}">
+                  <button class="btn btn-success btn-sm fw-semibold">
+                    <i class="bi bi-check2"></i> Approve
+                  </button>
+                </form>
+              {% endif %}
+              <form method="POST"
+                    action="{{ url_for('admin.reject_job', job_id=job.id) }}"
+                    onsubmit="return confirm('Delete this job permanently?')">
+                <button class="btn btn-danger btn-sm">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-4">No jobs found</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

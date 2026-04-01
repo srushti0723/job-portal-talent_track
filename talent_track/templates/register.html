@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-10 col-md-7 col-lg-6">
+
+    <div class="card shadow-sm">
+      <div class="card-body p-4 p-md-5">
+
+        <!-- Header -->
+        <div class="text-center mb-4">
+          <div class="mb-3"
+               style="width:64px;height:64px;background:#f0a500;
+                      border-radius:50%;display:flex;align-items:center;
+                      justify-content:center;margin:0 auto;">
+            <i class="bi bi-person-plus-fill fs-3 text-white"></i>
+          </div>
+          <h2 class="fw-bold">Create Account</h2>
+          <p class="text-muted">Join Talent Track today</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name</label>
+            <input type="text" name="full_name" class="form-control"
+                   placeholder="John Smith" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email Address</label>
+            <input type="email" name="email" class="form-control"
+                   placeholder="john@example.com" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Password</label>
+            <input type="password" name="password" class="form-control"
+                   placeholder="Minimum 6 characters" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Confirm Password</label>
+            <input type="password" name="confirm_password" class="form-control"
+                   placeholder="Repeat your password" required>
+          </div>
+
+          <!-- Role Selection -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">I am a</label>
+            <div class="row g-2">
+
+              <div class="col-6">
+                <input type="radio" class="btn-check" name="role"
+                       id="role_seeker" value="seeker" checked>
+                <label class="btn btn-outline-primary w-100 py-3" for="role_seeker">
+                  <i class="bi bi-person-workspace d-block fs-4 mb-1"></i>
+                  <strong>Job Seeker</strong><br>
+                  <small class="text-muted">Looking for a job</small>
+                </label>
+              </div>
+
+              <div class="col-6">
+                <input type="radio" class="btn-check" name="role"
+                       id="role_employer" value="employer">
+                <label class="btn btn-outline-success w-100 py-3" for="role_employer">
+                  <i class="bi bi-building d-block fs-4 mb-1"></i>
+                  <strong>Employer</strong><br>
+                  <small class="text-muted">Hiring talent</small>
+                </label>
+              </div>
+
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+            <i class="bi bi-check-circle"></i> Create Account
+          </button>
+
+        </form>
+
+        <hr class="my-4">
+        <p class="text-center mb-0">
+          Already have an account?
+          <a href="{{ url_for('auth.login') }}" class="fw-semibold">Login here</a>
+        </p>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

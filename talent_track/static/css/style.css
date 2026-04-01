@@ -1,0 +1,37 @@
+/*
+  style.css
+  ---------
+  Additional custom styles for Talent Track.
+  Bootstrap handles most of the heavy lifting.
+  This file adds project-specific overrides.
+*/
+
+/* Make table headers fully rounded inside cards */
+.card .table thead tr th:first-child { border-top-left-radius: 0; }
+.card .table thead tr th:last-child  { border-top-right-radius: 0; }
+
+/* Smooth hover highlight on exam option cards */
+.form-check {
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+/* Soft page entrance animation */
+main.container {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Gold star glow for top candidates */
+.badge-top {
+  box-shadow: 0 0 8px rgba(240, 165, 0, 0.45);
+}
+
+/* Make radio option cards look clickable */
+.exam-question-card .form-check {
+  cursor: pointer;
+  user-select: none;
+}

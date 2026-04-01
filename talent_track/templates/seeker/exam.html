@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}MCQ Exam – {{ job.title }}{% endblock %}
+
+{% block content %}
+
+<!-- Exam header -->
+<div class="row justify-content-center">
+<div class="col-12 col-lg-9">
+
+  <!-- Title card -->
+  <div class="card mb-4"
+       style="background:var(--brand-primary);color:#fff;border-radius:12px;">
+    <div class="card-body py-4">
+      <div class="d-flex align-items-center gap-3">
+        <div style="background:rgba(255,255,255,0.15);padding:14px;
+                    border-radius:50%;flex-shrink:0;">
+          <i class="bi bi-patch-question-fill fs-3"></i>
+        </div>
+        <div>
+          <h3 class="fw-bold mb-1">Aptitude Assessment</h3>
+          <p class="mb-0 opacity-75">
+            Applying for: <strong>{{ job.title }}</strong>
+            at <strong>{{ job.company }}</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules / Instructions -->
+  <div class="alert alert-warning d-flex gap-3 align-items-start mb-4">
+    <i class="bi bi-info-circle-fill fs-4 flex-shrink-0 mt-1"></i>
+    <div>
+      <strong>Before you start:</strong>
+      <ul class="mb-0 mt-1">
+        <li>There are <strong>{{ questions|length }} questions</strong> – each has exactly one correct answer.</li>
+        <li>Score <strong>15 or more</strong> to become a <strong>Top Candidate</strong> (seen first by employer).</li>
+        <li>You can attempt this exam only <strong>once</strong> per job.</li>
+        <li>Answer all questions before submitting.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Progress bar (visual only) -->
+  <div class="mb-4">
+    <div class="d-flex justify-content-between small text-muted mb-1">
+      <span>Questions: {{ questions|length }}</span>
+      <span>Pass mark: 15 / {{ questions|length }}</span>
+    </div>
+    <div class="progress" style="height:8px;">
+      <div class="progress-bar bg-primary" style="width:100%"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       EXAM FORM
+  ============================================================ -->
+  <form method="POST" action="{{ url_for('seeker.exam', job_id=job.id) }}"
+        id="examForm" onsubmit="return validateForm()">
+
+    {% for q in questions %}
+    <div class="card exam-question-card mb-3">
+      <div class="card-body">
+
+        <!-- Question number + text -->
+        <p class="fw-semibold mb-3">
+          <span class="badge bg-primary me-2">Q{{ loop.index }}</span>
+          {{ q.question }}
+        </p>
+
+        <!-- Options A–D as radio buttons -->
+        <div class="row g-2">
+          {% for letter, text in [('A', q.option_a), ('B', q.option_b),
+                                   ('C', q.option_c), ('D', q.option_d)] %}
+          <div class="col-12 col-md-6">
+            <div class="form-check border rounded p-3"
+                 style="background:#f8f9fa;cursor:pointer;"
+                 onclick="document.getElementById('opt_{{ q.id }}_{{ letter }}').click()">
+              <input class="form-check-input" type="radio"
+                     name="q_{{ q.id }}"
+                     id="opt_{{ q.id }}_{{ letter }}"
+                     value="{{ letter }}"
+                     required>
+              <label class="form-check-label w-100"
+                     for="opt_{{ q.id }}_{{ letter }}">
+                <span class="badge me-2
+                  {% if letter == 'A' %}bg-secondary
+                  {% elif letter == 'B' %}bg-info text-dark
+                  {% elif letter == 'C' %}bg-warning text-dark
+                  {% else %}bg-success{% endif %}">
+                  {{ letter }}
+                </span>
+                {{ text }}
+              </label>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+      </div><!-- /card-body -->
+    </div><!-- /card -->
+    {% endfor %}
+
+    <!-- SUBMIT BUTTON -->
+    <div class="card mt-4">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <p class="mb-0 fw-semibold">Ready to submit?</p>
+          <small class="text-muted">Make sure you answered all {{ questions|length }} questions.</small>
+        </div>
+        <button type="submit" class="btn btn-success btn-lg fw-bold px-5">
+          <i class="bi bi-check2-circle"></i> Submit Exam
+        </button>
+      </div>
+    </div>
+
+  </form>
+
+</div><!-- /col -->
+</div><!-- /row -->
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+  /**
+   * Highlights the selected option card in blue when clicked.
+   * Prevents form submission if any question is unanswered.
+   */
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".form-check-input[type=radio]").forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        // Remove highlight from all options in this question group
+        const name = this.getAttribute("name");
+        document.querySelectorAll(`input[name="${name}"]`).forEach(function (r) {
+          r.closest(".form-check").style.background = "#f8f9fa";
+          r.closest(".form-check").style.borderColor = "";
+        });
+        // Highlight the selected one
+        this.closest(".form-check").style.background = "#dbeafe";
+        this.closest(".form-check").style.borderColor = "#1a3c6e";
+      });
+    });
+  });
+
+  function validateForm() {
+    const form   = document.getElementById("examForm");
+    const inputs = form.querySelectorAll("input[type=radio]");
+    const names  = new Set();
+    inputs.forEach(i => names.add(i.name));
+
+    let allAnswered = true;
+    names.forEach(function (n) {
+      const answered = form.querySelector(`input[name="${n}"]:checked`);
+      if (!answered) { allAnswered = false; }
+    });
+
+    if (!allAnswered) {
+      alert("Please answer all questions before submitting.");
+      return false;
+    }
+    return confirm("Are you sure you want to submit? You cannot retake this exam.");
+  }
+</script>
+{% endblock %}

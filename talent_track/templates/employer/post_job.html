@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Post a New Job{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-12 col-md-9 col-lg-8">
+
+  <h3 class="fw-bold mb-4">
+    <i class="bi bi-plus-circle-fill text-primary"></i> Post a New Job
+  </h3>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <form method="POST" action="{{ url_for('employer.post_job') }}">
+
+        <div class="row g-3">
+
+          <div class="col-12 col-md-8">
+            <label class="form-label fw-semibold">Job Title <span class="text-danger">*</span></label>
+            <input type="text" name="title" class="form-control"
+                   placeholder="e.g. Python Developer" required>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold">Job Type</label>
+            <select name="job_type" class="form-select">
+              <option value="Full-time">Full-time</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Remote">Remote</option>
+              <option value="Internship">Internship</option>
+            </select>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Company Name</label>
+            <input type="text" name="company" class="form-control"
+                   value="{{ current_user.company_name or '' }}"
+                   placeholder="Your company">
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Location</label>
+            <input type="text" name="location" class="form-control"
+                   placeholder="e.g. Mumbai, Remote">
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Salary / CTC</label>
+            <input type="text" name="salary" class="form-control"
+                   placeholder="e.g. 3–5 LPA or ₹25,000/month">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">
+              Job Description <span class="text-danger">*</span>
+            </label>
+            <textarea name="description" class="form-control" rows="6"
+                      placeholder="Describe the role, responsibilities, required skills..."
+                      required></textarea>
+          </div>
+
+          <div class="col-12">
+            <div class="alert alert-info mb-0">
+              <i class="bi bi-info-circle"></i>
+              Your job will be reviewed by admin before it goes live.
+            </div>
+          </div>
+
+          <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-5 fw-bold">
+              <i class="bi bi-send-fill"></i> Post Job
+            </button>
+            <a href="{{ url_for('employer.dashboard') }}"
+               class="btn btn-outline-secondary">
+              Cancel
+            </a>
+          </div>
+
+        </div><!-- /row -->
+      </form>
+    </div>
+  </div>
+
+</div>
+</div>
+{% endblock %}

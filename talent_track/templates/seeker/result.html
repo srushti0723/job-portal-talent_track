@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Exam Result – {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-12 col-md-8 col-lg-6">
+
+  <div class="card shadow text-center">
+    <div class="card-body py-5 px-4">
+
+      <!-- Trophy / Icon -->
+      {% if result.is_top_candidate %}
+        <div class="mb-3" style="font-size:4rem;">
+          <i class="bi bi-trophy-fill" style="color:var(--brand-accent);"></i>
+        </div>
+        <h2 class="fw-bold text-success mb-1">Congratulations!</h2>
+        <p class="text-muted mb-4">You passed the assessment with flying colours.</p>
+      {% else %}
+        <div class="mb-3" style="font-size:4rem;">
+          <i class="bi bi-clipboard2-x-fill text-secondary"></i>
+        </div>
+        <h2 class="fw-bold mb-1">Exam Submitted</h2>
+        <p class="text-muted mb-4">Thank you for completing the assessment.</p>
+      {% endif %}
+
+      <!-- Score circle -->
+      <div class="score-circle mb-4
+                  {% if result.is_top_candidate %}score-top{% else %}score-normal{% endif %}">
+        <span>{{ result.score }}</span>
+        <small style="font-size:0.85rem;font-weight:500;">/ 20</small>
+      </div>
+
+      <!-- Candidate status badge -->
+      {% if result.is_top_candidate %}
+        <span class="badge badge-top fs-6 mb-4 px-4 py-2">
+          <i class="bi bi-star-fill me-1"></i> Top Candidate
+        </span>
+      {% else %}
+        <span class="badge badge-normal fs-6 mb-4 px-4 py-2">
+          Normal Candidate
+        </span>
+      {% endif %}
+
+      <!-- Info table -->
+      <table class="table table-borderless text-start mx-auto" style="max-width:320px;">
+        <tbody>
+          <tr>
+            <td class="text-muted">Job</td>
+            <td><strong>{{ job.title }}</strong></td>
+          </tr>
+          <tr>
+            <td class="text-muted">Company</td>
+            <td>{{ job.company }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Your Score</td>
+            <td>
+              <strong>{{ result.score }} / 20</strong>
+              &nbsp;
+              <span class="badge {% if result.is_top_candidate %}bg-success{% else %}bg-secondary{% endif %}">
+                {{ ((result.score / 20) * 100)|int }}%
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <td class="text-muted">Pass Mark</td>
+            <td>15 / 20</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Status</td>
+            <td>
+              {% if result.is_top_candidate %}
+                <span class="text-success fw-bold">
+                  <i class="bi bi-star-fill"></i> Top Candidate
+                </span>
+              {% else %}
+                <span class="text-secondary fw-bold">Normal Candidate</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td class="text-muted">Date</td>
+            <td>{{ result.taken_at.strftime('%d %b %Y, %H:%M') }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- What happens next? -->
+      <div class="alert
+                  {% if result.is_top_candidate %}alert-success{% else %}alert-secondary{% endif %}
+                  text-start mt-3">
+        {% if result.is_top_candidate %}
+          <strong><i class="bi bi-star-fill"></i> What happens next?</strong><br>
+          Your profile is marked as <strong>Top Candidate</strong>.
+          The employer will see your application first and can shortlist you.
+        {% else %}
+          <strong>What happens next?</strong><br>
+          Your application has been submitted.
+          Score <strong>15/20 or higher</strong> next time to become a Top Candidate.
+          The employer will still review your application.
+        {% endif %}
+      </div>
+
+      <!-- Navigation buttons -->
+      <div class="d-flex gap-2 justify-content-center mt-4">
+        <a href="{{ url_for('seeker.my_applications') }}"
+           class="btn btn-primary">
+          <i class="bi bi-list-check"></i> My Applications
+        </a>
+        <a href="{{ url_for('seeker.dashboard') }}"
+           class="btn btn-outline-secondary">
+          <i class="bi bi-search"></i> Browse More Jobs
+        </a>
+      </div>
+
+    </div><!-- /card-body -->
+  </div><!-- /card -->
+
+</div>
+</div>
+{% endblock %}

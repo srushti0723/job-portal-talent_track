@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-10 col-md-6 col-lg-5">
+
+    <div class="card shadow-sm">
+      <div class="card-body p-4 p-md-5">
+
+        <!-- Header -->
+        <div class="text-center mb-4">
+          <div class="mb-3"
+               style="width:64px;height:64px;background:#1a3c6e;
+                      border-radius:50%;display:flex;align-items:center;
+                      justify-content:center;margin:0 auto;">
+            <i class="bi bi-person-fill fs-3 text-white"></i>
+          </div>
+          <h2 class="fw-bold">Welcome Back</h2>
+          <p class="text-muted">Sign in to your Talent Track account</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-envelope"></i>
+              </span>
+              <input type="email" name="email" class="form-control"
+                     placeholder="you@example.com" required autofocus>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Password</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-lock"></i>
+              </span>
+              <input type="password" name="password" id="password"
+                     class="form-control" placeholder="Your password" required>
+              <button class="btn btn-outline-secondary" type="button"
+                      onclick="togglePwd()">
+                <i class="bi bi-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+            <i class="bi bi-box-arrow-in-right"></i> Login
+          </button>
+
+        </form>
+
+        <hr class="my-4">
+        <p class="text-center mb-0">
+          Don't have an account?
+          <a href="{{ url_for('auth.register') }}" class="fw-semibold">Register here</a>
+        </p>
+
+        <!-- Demo credentials hint -->
+        
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePwd() {
+  const field   = document.getElementById("password");
+  const icon    = document.getElementById("eyeIcon");
+  if (field.type === "password") {
+    field.type = "text";
+    icon.classList.replace("bi-eye", "bi-eye-slash");
+  } else {
+    field.type = "password";
+    icon.classList.replace("bi-eye-slash", "bi-eye");
+  }
+}
+</script>
+{% endblock %}
